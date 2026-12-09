@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+trades.csv
+best_params.json
+.venv/
