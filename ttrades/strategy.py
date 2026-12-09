@@ -26,14 +26,15 @@ from .displacement import detect_fvgs
 @dataclass(frozen=True)
 class FractalModelConfig:
     fractal_length: int = 3
-    fvg_min_atr: float = 0.25
-    displacement_atr: float = 0.8
-    confirm_bars: int = 8
-    entry_frac: float = 0.0
+    fvg_min_atr: float = 0.15
+    displacement_atr: float = 0.5
+    confirm_bars: int = 10
+    entry_frac: float = 0.5
     sl_buffer_atr: float = 0.3
     rr: float = 2.0
     max_hold_bars: int = 60
     max_lookback_fractals: int = 150
+    entry_valid_bars: int = 12
 
     @staticmethod
     def from_dict(d: dict) -> "FractalModelConfig":
