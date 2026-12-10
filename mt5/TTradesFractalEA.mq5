@@ -197,7 +197,7 @@ string HandleResponse(string symbol, string response)
 }
 
 //+------------------------------------------------------------------+
-bool ExecuteSignal(string symbol, string action, double entry, double sl, double tp)
+bool ExecuteSignal(string symbol, string action, double entry, double sl, double tp, string signalId)
 {
    int    digits    = (int)SymbolInfoInteger(symbol, SYMBOL_DIGITS);
    double point     = SymbolInfoDouble(symbol, SYMBOL_POINT);
@@ -225,21 +225,21 @@ bool ExecuteSignal(string symbol, string action, double entry, double sl, double
    if(action == "BUY_LIMIT")
    {
       if(entry <= ask - stopLevel)
-         ok = trade.BuyLimit(lots, entry, symbol, sl, tp, ORDER_TIME_GTC, 0, "ttrades");
+         ok = trade.BuyLimit(lots, entry, symbol, sl, tp, ORDER_TIME_GTC, 0, signalId);
       else if(sl < bid)
-         ok = trade.Buy(lots, symbol, 0, sl, tp, "ttrades");
+         ok = trade.Buy(lots, symbol, 0, sl, tp, signalId);
    }
    else if(action == "SELL_LIMIT")
    {
       if(entry >= bid + stopLevel)
-         ok = trade.SellLimit(lots, entry, symbol, sl, tp, ORDER_TIME_GTC, 0, "ttrades");
+         ok = trade.SellLimit(lots, entry, symbol, sl, tp, ORDER_TIME_GTC, 0, signalId);
       else if(sl > ask)
-         ok = trade.Sell(lots, symbol, 0, sl, tp, "ttrades");
+         ok = trade.Sell(lots, symbol, 0, sl, tp, signalId);
    }
    else if(action == "BUY" && sl < bid)
-      ok = trade.Buy(lots, symbol, 0, sl, tp, "ttrades");
+      ok = trade.Buy(lots, symbol, 0, sl, tp, signalId);
    else if(action == "SELL" && sl > ask)
-      ok = trade.Sell(lots, symbol, 0, sl, tp, "ttrades");
+      ok = trade.Sell(lots, symbol, 0, sl, tp, signalId);
 
    if(!ok)
       Print(symbol, ": ordre refuse -> ", trade.ResultRetcodeDescription());
