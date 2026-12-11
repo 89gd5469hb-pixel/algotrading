@@ -135,8 +135,12 @@ class TTradesServer:
             )
             if expired:
                 state.active_signal = None
-                return "SIG|NONE"
-            return self._format_signal(state)
+            response = self._format_signal(state) if state.active_signal else "SIG|NONE"
+            print(
+                f"[{symbol}] {len(rows)} bougies "
+                f"(derniere: {df.index[-1]:%Y-%m-%d %H:%M}) -> {response}"
+            )
+            return response
 
     def _refresh_signals(self, state: SymbolState, df: pd.DataFrame) -> None:
         if len(df) < self.min_bars:
