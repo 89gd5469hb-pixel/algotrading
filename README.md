@@ -26,6 +26,63 @@ Implémentation du **modèle fractal de TTrades** : structure de marché fractal
 pip install -r requirements.txt
 ```
 
+## Temps reel avec MetaTrader 5
+
+Le projet se branche a MetaTrader 5 : un EA MQL5 lit les bougies des 5 paires
+(EURUSD, GBPUSD, EURGBP, USDJPY, XAUUSD), le serveur Python analyse avec le
+modele fractal et renvoie la decision, l'EA place l'ordre.
+
+### Architecture
+
+```
+MetaTrader 5 (EA MQL5)  --socket local TCP-->  Serveur Python (modele TTrades)
+   lit les bougies, place les ordres            analyse, signaux, auto-apprentissage
+```
+
+### Cote Python
+
+```bash
+python run_server.py                 # ecoute sur 127.0.0.1:8888
+python run_server.py --port 8888 --learn-interval-min 240
+```
+
+Le serveur :
+- recoit a chaque cloture de bougie l'historique recent par symbole ;
+- ne repond un signal que lorsqu'un setup vient de se confirmer
+  (sweep + displacement + FVG), valable `entry_valid_bars` bougies ;
+- re-optimise les parametres par symbole toutes les `learn-interval-min` minutes
+  (walk-forward en arriere-plan) = auto-apprentissage continu.
+
+### Cote MetaTrader 5
+
+1. Copier `mt5/TTradesFractalEA.mq5` dans `MQL5/Experts/`, compiler dans MetaEditor (F7).
+2. Terminal : Outils > Options > Expert Advisors > autoriser le trading algorithmique
+   et ajouter `http://127.0.0.1` aux URLs autorisees (requis pour les sockets).
+3. Attacher l'EA a n'importe quel graphique : il surveille automatiquement la liste
+   `InpSymbols` (entree = noms de symboles de VOTRE broker, ex. XAUUSD ou GOLD).
+
+Parametres principaux de l'EA : `InpTimeframe` (M15 par defaut), `InpBars` (600),
+`InpRiskPercent` (1 % par trade, calcul de lot automatique selon la distance de SL),
+`InpMagic`, `InpTimerSeconds`.
+
+### Protocole (ligne de texte, \\n final)
+
+```
+EA -> Python :  REQ|EURUSD|15|600|<epoch,o,h,l,c,v>;...        (ou PING)
+Python -> EA :  SIG|BUY_LIMIT|1.0832|1.0815|1.0866|1736443200  (ou SIG|NONE / PONG / ERR|...)
+```
+
+Actions : `BUY_LIMIT`, `SELL_LIMIT` (ordre pendant sur le FVG), `BUY`, `SELL`
+(marche, si le prix est deja dans la zone). L'ID de signal permet a l'EA de ne
+placer l'ordre qu'une fois et de retirer les pendings expires quand la reponse
+passe a `NONE`. Tout reste en local (127.0.0.1) : rien n'est expose sur le reseau.
+
+### Tests
+
+```bash
+python tests/test_server.py   # simule un EA : streaming bougie par bougie, signaux, SL/TP
+```
+
 ## Utilisation
 
 ```bash
